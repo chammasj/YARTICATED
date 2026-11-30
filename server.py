@@ -25,7 +25,7 @@ class Handler(SimpleHTTPRequestHandler):
 
         try:
             response = query_node.get_resources()
-            response.raise_for_status() # Will raise exception
+            response.raise_for_status()
             result = response.json()
 
             result["data"].append(get_qdevice())

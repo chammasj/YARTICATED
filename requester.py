@@ -11,7 +11,7 @@ if not USERNAME or USERNAME.count("@") != 1 or USERNAME.count("!") != 1:
     raise Exception("No valid USERNAME found. Format: USERNAME={USERNAME}@{REALM}!{TOKEN_ID}")
 
 if not API_TOKEN:
-    raise Exception("No API_TOKEN found. Is your .env file missing?")
+    raise Exception("No API_TOKEN found. Check your .env file format.")
 
 class Requester:
     # Endpoint may be any cluster node

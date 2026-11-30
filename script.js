@@ -1,7 +1,5 @@
-
-POLLING_RATE_MS = 1_000
-
 async function updateResources() {
+    UPDATE_INTERVAL_SEC = 1_000
     const message = document.getElementById("message");
 
     try {
@@ -21,16 +19,12 @@ async function updateResources() {
                     // Name is optional, ID is not
                     // ID is in form x/y/z -> we want only the end (z in this example)
                     resource.name ?? resource.id.substring(resource.id.lastIndexOf("/") + 1),
-                    
                     resource.type,
-
                     // Only display node for non-node resources (VMs/containers)
                     resource.type == "node" ? "-" : resource.node,
-
                     resource.status,
                     resource.vmid,
                     bytesToGigabytes(resource.mem),
-
                     // CPU utilization as a percentage of max
                     resource.maxcpu,
                     resource.cpu != null ? (resource.cpu * 100).toFixed(2) + "%" : "-"
@@ -51,8 +45,7 @@ async function updateResources() {
     } catch (error) {
         message.textContent = `Update failed: ${error.message}`;
     } finally {
-        // Update tables every POLLING_RATE_MS
-        setTimeout(updateResources, POLLING_RATE_MS);
+        setTimeout(updateResources, UPDATE_INTERVAL_SEC);
     }
 }
 updateResources();

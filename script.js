@@ -62,6 +62,6 @@ function bytesToGigabytes(bits) {
         return "-";
     }
 
-    BYTES_PER_GIGABYTE = 1024 ** 3;
+    BYTES_PER_GIGABYTE = 1000 ** 3;
     return (bits / BYTES_PER_GIGABYTE).toFixed(2) + " GB";
 }

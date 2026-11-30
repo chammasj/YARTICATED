@@ -1,5 +1,4 @@
 import requests
-import json
 import os
 from dotenv import load_dotenv
 
@@ -34,15 +33,3 @@ class Requester:
             headers=self.headers,
             timeout=15,
         )
-
-
-### TODO: REMOVE
-def main():
-    node_mini = Requester("https://mini.chammas.tech:8006/api2/json")
-
-    resources = node_mini.get_resources()   
-    print(json.dumps(resources.json(), indent=2))
-
-if __name__ == "__main__":
-    main()
-### /REMOVE

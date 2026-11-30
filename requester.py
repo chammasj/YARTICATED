@@ -4,8 +4,8 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-USERNAME = os.getenv("USERNAME")
-API_TOKEN = os.getenv("API_TOKEN")
+USERNAME = os.getenv("PROXMOX_USERNAME")
+API_TOKEN = os.getenv("PROXMOX_API_TOKEN")
 
 if not USERNAME or USERNAME.count("@") != 1 or USERNAME.count("!") != 1:
     raise Exception("No valid USERNAME found. Format: USERNAME={USERNAME}@{REALM}!{TOKEN_ID}")

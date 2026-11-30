@@ -2,13 +2,21 @@ from http.server import SimpleHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
 import requests
+import datetime
 from requester import Requester
 
 query_node = Requester("https://mini.chammas.tech:8006/api2/json")
 HTML_FILE = Path() / "index.html"
 
+logs_folder = Path("logs")
+logs_folder.mkdir(parents=True, exist_ok=True)
+
+previous_time = datetime.datetime.now()
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
+        global previous_time
+        global logs_folder
+
         if self.path != "/resources":
             # Automatically serve HTML, JS, CSS with super method
             return super().do_GET()
@@ -28,6 +36,13 @@ class Handler(SimpleHTTPRequestHandler):
 
         # Convert request to json string
         body = json.dumps(result).encode("utf-8")
+
+        # Log every LOG_PERIOD seconds
+        LOG_PERIOD = 15
+        if ((datetime.datetime.now() - previous_time).total_seconds() > LOG_PERIOD):
+            with open(logs_folder / f"{previous_time.strftime("%Y-%m-%dT%H-%M-%S.%f")}.json", "w") as f:
+                json.dump(result, f)
+            previous_time = datetime.datetime.now()
 
         self.send_response(200)
         self.send_header("Content-Type", "application/json; charset=utf-8")

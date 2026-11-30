@@ -12,6 +12,7 @@ body {
 table {
     width: 100%;
     background: #1e1e24;
+    border-spacing: 0;
 }
 
 th,

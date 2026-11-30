@@ -4,6 +4,8 @@ import json
 import requests
 import datetime
 from requester import Requester
+import psutil
+import socket
 
 query_node = Requester("https://mini.chammas.tech:8006/api2/json")
 HTML_FILE = Path() / "index.html"
@@ -22,12 +24,11 @@ class Handler(SimpleHTTPRequestHandler):
             return super().do_GET()
 
         try:
-            # Get resources
             response = query_node.get_resources()
             response.raise_for_status() # Will raise exception
             result = response.json()
 
-            # Only retrieve allowed data types
+            result["data"].append(get_qdevice())
             result["data"] = filter_resources(result["data"]) 
 
         except requests.RequestException as error:
@@ -37,9 +38,8 @@ class Handler(SimpleHTTPRequestHandler):
         # Convert request to json string
         body = json.dumps(result).encode("utf-8")
 
-        # Log every LOG_PERIOD seconds
-        LOG_PERIOD = 15
-        if ((datetime.datetime.now() - previous_time).total_seconds() > LOG_PERIOD):
+        LOG_PERIOD_SEC = 15
+        if ((datetime.datetime.now() - previous_time).total_seconds() > LOG_PERIOD_SEC):
             with open(logs_folder / f"{previous_time.strftime("%Y-%m-%dT%H-%M-%S.%f")}.json", "w") as f:
                 json.dump(result, f)
             previous_time = datetime.datetime.now()
@@ -56,7 +56,7 @@ def filter_key(resource):
     return vmid, node
 
 def filter_resources(resources):
-    allowed_types = ["node", "qemu", "lxc"]
+    allowed_types = ["node", "qdevice", "qemu", "lxc"]
     filtered = []
 
     for resource in resources:
@@ -65,6 +65,21 @@ def filter_resources(resources):
 
     filtered.sort(key=filter_key)
     return filtered
+
+# Return stats of qdevice from psutil and format similar to PVE API
+def get_qdevice():
+    name = socket.gethostname()
+    memory = psutil.virtual_memory()
+
+    return {
+        "id": f"qdevice/{name}",
+        "name": name,
+        "type": "qdevice",
+        "status": "online",
+        "mem": memory.total - memory.available,
+        "maxcpu": psutil.cpu_count(),
+        "cpu": psutil.cpu_percent(interval=None) / 100,
+    }
 
 if __name__ == "__main__":
     print("Server running at http://127.0.0.1:8000")

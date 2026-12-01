@@ -11,19 +11,7 @@ import socket
 st.set_page_config(page_title="YARTICATED", layout="wide")
 st.title("YARTICATED")
 
-# Fix for 'deploy' button showing up (from https://discuss.streamlit.io/t/how-to-hide-or-remove-the-deploy-button-that-appears-at-the-top-right-corner-of-the-streamlit-app/55325)
-st.markdown(
-    """
-    <style>
-    #MainMenu {visibility: hidden;}
-    .stAppHeader {visibility: hidden;}
-    footer {visibility: hidden;}
-    </style>
-    """,
-    unsafe_allow_html=True
-)
-
-logs_folder = Path("logs")
+logs_folder = Path("logs/")
 logs_folder.mkdir(parents=True, exist_ok=True)
 
 @st.fragment(run_every="1s")
@@ -85,12 +73,16 @@ def get_qdevice():
         "cpu": psutil.cpu_percent(interval=None) / 100,
     }
 
-previous_time = datetime.datetime.now() # Get start time of script
 def write_logs(result, LOG_PERIOD_SEC=15):
-    global previous_time
-    if ((datetime.datetime.now() - previous_time).total_seconds() > LOG_PERIOD_SEC):
-        with open(logs_folder / f"{previous_time.strftime("%Y-%m-%dT%H-%M-%S.%f")}.json", "w") as f:
-            json.dump(result, f)
+    # Check if log file already exists for our given log period
+    now = datetime.datetime.now()
+    cutoff = now.timestamp() - LOG_PERIOD_SEC
+
+    if any(log.stat().st_mtime > cutoff for log in logs_folder.glob("*.json")):
+        return
+
+    with open(logs_folder / f"{now:%Y-%m-%dT%H-%M-%S.%f}.json", "w") as f:
+        json.dump(result, f)
         
         # Delete oldest 1_000 logs if we have at least 10_000
         # 1 log = ~4kb -> 10k logs = ~40mb

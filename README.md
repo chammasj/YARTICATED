@@ -40,6 +40,4 @@ PROXMOX_API_TOKEN=aabbccdd-d34d-b33f-1010-fafaddf12345
 PROXMOX_API_ENDPOINT=https://example.com:8006/api2/json
 ```
 
-Listen on LAN: `python3 -m http.server 8000 --bind 0.0.0.0`
-
 Ensure the device running YARTICATED is allowed to send traffic to the target node's management port (8006 by default.)

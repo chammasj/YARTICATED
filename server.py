@@ -42,6 +42,12 @@ class Handler(SimpleHTTPRequestHandler):
         if ((datetime.datetime.now() - previous_time).total_seconds() > LOG_PERIOD_SEC):
             with open(logs_folder / f"{previous_time.strftime("%Y-%m-%dT%H-%M-%S.%f")}.json", "w") as f:
                 json.dump(result, f)
+            
+            # Delete oldest 1_000 logs if we have at least 10_000
+            logs = sorted(logs_folder.glob("*.json"))
+            if len(logs) >= 1_000:
+                for old_log in logs[:1000]:
+                    old_log.unlink()
             previous_time = datetime.datetime.now()
 
         self.send_response(200)

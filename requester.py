@@ -14,14 +14,11 @@ class Requester:
 
         if not USERNAME or USERNAME.count("@") != 1 or USERNAME.count("!") != 1:
             raise Exception("No valid USERNAME found. Format: USERNAME={USERNAME}@{REALM}!{TOKEN_ID}")
-
         if not API_TOKEN:
-            raise Exception("No API_TOKEN found. Check your .env file format.")
-        # global ENDPOINT
+            raise Exception("No API_TOKEN found. Check your .env file.")
+
         ENDPOINT = ENDPOINT.lower()
-        if ENDPOINT.startswith("http:"):
-            raise Exception("Endpoint base URL may not use HTTP.")
-        elif ENDPOINT.endswith("/api2/json"):
+        if ENDPOINT.endswith("/api2/json"):
             ENDPOINT += "/"
         elif not ENDPOINT.endswith("/api2/json/"):
             raise Exception("Endpoint must end with /api2/json/.")

@@ -7,7 +7,7 @@ from requester import Requester
 import psutil
 import socket
 
-query_node = Requester("https://mini.chammas.tech:8006/api2/json")
+query_node = Requester()
 HTML_FILE = Path() / "index.html"
 
 logs_folder = Path("logs")

@@ -31,11 +31,13 @@ Your .env will look like:
 ```
 PROXMOX_USERNAME={USERNAME}@{REALM}!{TOKEN_ID}
 PROXMOX_API_TOKEN={UUID}
+PROXMOX_API_ENDPOINT={FULL URL TO API}
 ```
 For example:
 ```
 PROXMOX_USERNAME=bobbytables@pam!readonly
 PROXMOX_API_TOKEN=aabbccdd-d34d-b33f-1010-fafaddf12345
+PROXMOX_API_ENDPOINT=https://example.com:8006/api2/json
 ```
 
 Ensure the device running YARTICATED is allowed to send traffic to the target node's management port (8006 by default.)

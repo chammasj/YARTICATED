@@ -7,8 +7,8 @@ import socket
 from pathlib import Path
 import json
 import datetime
-import socket
 import pandas as pd
+import traceback
 
 st.set_page_config(page_title="YARTICATED", layout="wide")
 st.title("YARTICATED", anchor=False)
@@ -19,8 +19,9 @@ logs_folder.mkdir(parents=True, exist_ok=True)
 @st.fragment(run_every="1s")
 def show_resources():
     try:
+        # Request resources from the API
         response = Requester().get_resources()
-        response.raise_for_status()
+        response.raise_for_status() # Will raise exception
         resources = response.json()["data"]
 
         # Add the web server's own data, then filter
@@ -31,9 +32,8 @@ def show_resources():
 
         # Checks if we need to write to logs
         write_logs({"data": resources})
-
-    except Exception as e:
-        print("ERROR:", e)
+    except Exception:
+        print("ERROR:\n", traceback.print_exc())
         st.error("Failed to load resources.")
         return
 
@@ -43,9 +43,10 @@ def show_resources():
         subset=["status"],
     )
 
+    # Style our table
     st.dataframe(styled,
         hide_index=True,
-        column_order=["name", "node", "vmid", "status", "mem", "maxcpu", "cpu"],
+        column_order=["name", "node", "type", "vmid", "status", "mem", "maxcpu", "cpu"],
         column_config={
             "vmid": st.column_config.NumberColumn(format="%d", alignment="left"),
             "mem": st.column_config.NumberColumn(format="%.2f GB", alignment="left"),
@@ -54,7 +55,7 @@ def show_resources():
         }
     )
 
-# Return stats of qdevice from psutil and format similar to PVE API
+# Return stats of qdevice and format like the API
 def get_qdevice():
     name = socket.gethostname()
     memory = psutil.virtual_memory()
@@ -70,7 +71,8 @@ def get_qdevice():
     }
 
 def write_logs(result, LOG_PERIOD_SEC=15):
-    # Check if log file already exists for ours given log period
+    # Check if log file already exists for our given log period
+    # If it does, do not write a new log file
     now = datetime.datetime.now()
     cutoff = now.timestamp() - LOG_PERIOD_SEC
     for log in logs_folder.glob("*.json"):
@@ -81,7 +83,6 @@ def write_logs(result, LOG_PERIOD_SEC=15):
         json.dump(result, f)
         
         # Delete oldest 1_000 logs if we have at least 10_000
-        # 1 log = ~4kb -> 10k logs = ~40mb
         logs = sorted(logs_folder.glob("*.json"))
         if len(logs) >= 10_000:
             for old_log in logs[:1000]:

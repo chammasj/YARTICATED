@@ -2,7 +2,7 @@
 
 CSI3680 Project
 
-A python-based resource tracker for a [Proxmox VE](https://www.proxmox.com/) cluster that runs on a [QDevice](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#_qdevice_technical_overview).
+A Python-based resource tracker for a [Proxmox VE](https://www.proxmox.com/) cluster that runs on a [QDevice](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#_qdevice_technical_overview).
 
 # Setup
 
@@ -10,9 +10,9 @@ A python-based resource tracker for a [Proxmox VE](https://www.proxmox.com/) clu
 *You may instead use the root user. If privilege separation is enabled, these should be essentially equivalent. However, this step does not hurt.*
 
 Within the Proxmox web management console, navigate to `Datacenter` > `Permissions` > `Users`
-*Add* a new user, noting down the name you use for later).
+*Add* a new user, noting down the username.
 
-Then, move to the parent setting `Permissions`, *Add* a new `User Permission` with `Path` **/** and your previously chosen username. Leave Propagate enabled.
+Then, move to the parent setting `Permissions`, *Add* a new `User Permission` with `Path` **/** and your new username. Leave Propagate enabled.
 
 The recommended default role for this user is [PVEAuditor](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#pveum_roles). This gives read-only access.
 

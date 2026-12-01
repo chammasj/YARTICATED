@@ -14,7 +14,7 @@ def filter_resources(resources):
             filtered.append(resource)
     filtered.sort(key=__filter_key)
     
-    allowed_resources = ["name", "vmid", "node", "status", "mem", "maxcpu", "cpu"]
+    allowed_resources = ["name", "node", "type", "vmid", "status", "mem", "maxcpu", "cpu"]
     resources_in_bytes = []
     for resources in filtered:
         # Nodes/qdevices themselves have no node; they ARE a node.

@@ -88,5 +88,5 @@ def get_qdevice():
     }
 
 if __name__ == "__main__":
-    print("Server running at http://0.0.0.0:8000")
-    HTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
+    print("Server running at http://0.0.0.0:8077")
+    HTTPServer(("0.0.0.0", 8077), Handler).serve_forever()

@@ -1,12 +1,14 @@
 import requests
 import streamlit as st
 from requester import Requester
+from filter import filter_resources
 import psutil
 import socket
 from pathlib import Path
 import json
 import datetime
 import socket
+import pandas as pd
 
 st.set_page_config(page_title="YARTICATED", layout="wide")
 st.title("YARTICATED")
@@ -28,35 +30,27 @@ def show_resources():
 
         write_logs({"data": resources})
 
-    except:
+    except Exception as e:
+        print("ERROR:", e)
         st.error("Failed to load resources.")
         return
 
-    st.dataframe(resources, hide_index=True)
+    # Dynamically set column colors, only in the status column
+    styled = pd.DataFrame(resources).style.map(
+        lambda status: "color: red" if status in ("offline", "stopped") else "color: green",
+        subset=["status"],
+    )
 
-# Sort by VM ID, then node if VM ID is the same/does not exist
-def filter_key(resource):
-    vmid = resource.get("vmid") or 0
-    node = resource.get("node") or ""
-    return vmid, node
-
-# Remove unwanted output from API response
-def filter_resources(resources):
-    allowed_types = ["node", "qdevice", "qemu", "lxc"]
-    filtered = []
-
-    for resource in resources:
-        if resource.get("type") in allowed_types:
-            filtered.append(resource)
-    filtered.sort(key=filter_key)
-    
-    allowed_resources = ["name", "id", "type", "node", "status", "vmid", "mem", "maxcpu", "cpu"]
-    for resources in filtered:
-        for resource in list(resources):
-            if resource not in allowed_resources:
-                del resources[resource]
-
-    return filtered
+    st.dataframe(styled,
+        hide_index=True,
+        column_order=["name", "node", "vmid", "status", "mem", "maxcpu", "cpu"],
+        column_config={
+            "vmid": st.column_config.NumberColumn(format="%d"),
+            "mem": st.column_config.NumberColumn(format="%.2f GB"),
+            "maxcpu": st.column_config.NumberColumn(format="%d cores"),
+            "cpu": st.column_config.ProgressColumn("cpu", min_value=0, max_value=100, format="%.1f%%")
+        }
+    )
 
 # Return stats of qdevice from psutil and format similar to PVE API
 def get_qdevice():

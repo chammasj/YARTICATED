@@ -90,7 +90,6 @@ def write_logs(result, LOG_PERIOD_SEC=15):
         if len(logs) >= 10_000:
             for old_log in logs[:1000]:
                 old_log.unlink()
-        previous_time = datetime.datetime.now()
 
 if __name__ == "__main__":
     show_resources()

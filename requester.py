@@ -2,8 +2,6 @@ import requests
 import os
 from dotenv import load_dotenv
 
-
-
 class Requester:
     # Endpoint may be any cluster node
     def __init__(self):

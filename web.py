@@ -11,7 +11,7 @@ import socket
 import pandas as pd
 
 st.set_page_config(page_title="YARTICATED", layout="wide")
-st.title("YARTICATED")
+st.title("YARTICATED", anchor=False)
 
 logs_folder = Path("logs/")
 logs_folder.mkdir(parents=True, exist_ok=True)
@@ -23,11 +23,13 @@ def show_resources():
         response.raise_for_status()
         resources = response.json()["data"]
 
+        # Add the web server's own data, then filter
         resources.append(get_qdevice())
         resources = filter_resources(resources)
 
-        st.caption(f"Updated {datetime.datetime.now():%H:%M:%S}")
+        st.text(f"Updated {datetime.datetime.now():%H:%M:%S}")
 
+        # Checks if we need to write to logs
         write_logs({"data": resources})
 
     except Exception as e:
@@ -37,7 +39,7 @@ def show_resources():
 
     # Dynamically set column colors, only in the status column
     styled = pd.DataFrame(resources).style.map(
-        lambda status: "color: red" if status in ("offline", "stopped") else "color: green",
+        lambda status: "color: #ff0800" if status in ("offline", "stopped") else "color: #008800",
         subset=["status"],
     )
 
@@ -45,10 +47,10 @@ def show_resources():
         hide_index=True,
         column_order=["name", "node", "vmid", "status", "mem", "maxcpu", "cpu"],
         column_config={
-            "vmid": st.column_config.NumberColumn(format="%d"),
-            "mem": st.column_config.NumberColumn(format="%.2f GB"),
-            "maxcpu": st.column_config.NumberColumn(format="%d cores"),
-            "cpu": st.column_config.ProgressColumn("cpu", min_value=0, max_value=100, format="%.1f%%")
+            "vmid": st.column_config.NumberColumn(format="%d", alignment="left"),
+            "mem": st.column_config.NumberColumn(format="%.2f GB", alignment="left"),
+            "maxcpu": st.column_config.NumberColumn(format="%d cores", alignment="left"),
+            "cpu": st.column_config.ProgressColumn("cpu", min_value=0, max_value=100, format="%.1f%%", color="auto-inverse")
         }
     )
 
@@ -68,12 +70,12 @@ def get_qdevice():
     }
 
 def write_logs(result, LOG_PERIOD_SEC=15):
-    # Check if log file already exists for our given log period
+    # Check if log file already exists for ours given log period
     now = datetime.datetime.now()
     cutoff = now.timestamp() - LOG_PERIOD_SEC
-
-    if any(log.stat().st_mtime > cutoff for log in logs_folder.glob("*.json")):
-        return
+    for log in logs_folder.glob("*.json"):
+        if log.stat().st_mtime > cutoff:
+            return
 
     with open(logs_folder / f"{now:%Y-%m-%dT%H-%M-%S.%f}.json", "w") as f:
         json.dump(result, f)

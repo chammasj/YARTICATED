@@ -40,6 +40,8 @@ PROXMOX_API_TOKEN=aabbccdd-d34d-b33f-1010-fafaddf12345
 PROXMOX_API_ENDPOINT=https://example.com:8006/api2/json/
 ```
 
-Run the server with `streamlit run web.py`. It runs on port 8501 by default.
+### Running the server
+Install the dependencies with `pip install -r requirements.txt`.
+Then, start the server with `streamlit run web.py`. It runs on port 8501 by default.
 
 *Ensure the device running YARTICATED is allowed to send traffic to the target node's management endpoint (port 8006 by default.)*

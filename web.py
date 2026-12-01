@@ -26,7 +26,7 @@ st.markdown(
 logs_folder = Path("logs")
 logs_folder.mkdir(parents=True, exist_ok=True)
 
-@st.fragment(run_every="5s")
+@st.fragment(run_every="1s")
 def show_resources():
     try:
         response = Requester().get_resources()

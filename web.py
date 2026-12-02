@@ -25,15 +25,15 @@ def show_resources():
         resources = response.json()["data"]
 
         # Add the web server's own data, then filter
-        resources.append(get_qdevice())
+        resources.append(get_server_info())
         resources = filter_resources(resources)
 
         st.text(f"Updated {datetime.datetime.now():%H:%M:%S}")
 
-        # Checks if we need to write to logs
         write_logs({"data": resources})
     except Exception:
-        print("ERROR:\n", traceback.print_exc())
+        print(f"\n----- AN ERROR OCCURRED ------")
+        traceback.print_exc()
         st.error("Failed to load resources.")
         return
 
@@ -44,7 +44,8 @@ def show_resources():
     )
 
     # Style our table
-    st.dataframe(styled,
+    st.dataframe(
+        styled,
         hide_index=True,
         column_order=["name", "node", "type", "vmid", "status", "mem", "maxcpu", "cpu"],
         column_config={
@@ -55,8 +56,9 @@ def show_resources():
         }
     )
 
-# Return stats of qdevice and format like the API
-def get_qdevice():
+# Return stats of the web server and format like the API
+# We assume the web server is running on a qdevice
+def get_server_info():
     name = socket.gethostname()
     memory = psutil.virtual_memory()
 
@@ -71,15 +73,15 @@ def get_qdevice():
     }
 
 def write_logs(result, LOG_PERIOD_SEC=15):
-    # Check if log file already exists for our given log period
-    # If it does, do not write a new log file
+    # Do not write log file if we have a recent one
     now = datetime.datetime.now()
     cutoff = now.timestamp() - LOG_PERIOD_SEC
     for log in logs_folder.glob("*.json"):
+        # If the last modified time is less than our minimum log period
         if log.stat().st_mtime > cutoff:
             return
 
-    with open(logs_folder / f"{now:%Y-%m-%dT%H-%M-%S.%f}.json", "w") as f:
+    with open(logs_folder / f"{now.isoformat()}.json", "w") as f:
         json.dump(result, f)
         
         # Delete oldest 1_000 logs if we have at least 10_000

@@ -3,13 +3,12 @@ import os
 from dotenv import load_dotenv
 
 class Requester:
-    # Endpoint may be any cluster node
     def __init__(self):
         # Load our environment variables
         load_dotenv()
         USERNAME = os.getenv("PROXMOX_USERNAME")
         API_TOKEN = os.getenv("PROXMOX_API_TOKEN")
-        ENDPOINT = os.getenv("PROXMOX_API_ENDPOINT")
+        ENDPOINT = os.getenv("PROXMOX_API_ENDPOINT") # Any cluster node works
 
         # Validate environment variable format
         if not USERNAME or USERNAME.count("@") != 1 or USERNAME.count("!") != 1:

@@ -22,7 +22,7 @@ def filter_resources(resources):
         # otherwise it is:  "type/name" for nodes/etc.
         first, second = resources["id"].split("/")
         if not second.isdecimal():
-            resources["name"] = first
+            resources["name"] = second
             resources["vmid"] = None
 
         # Filter/format resources

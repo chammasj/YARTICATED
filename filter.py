@@ -11,7 +11,6 @@ def filter_resources(resources):
     # Sort our array by vmid, then node if vmid does not exist/matches
     filtered.sort(key=lambda r: (r.get("vmid") or 0, r.get("node") or ""))
     
-    allowed_resources = ["name", "node", "type", "vmid", "status", "mem", "maxcpu", "cpu"]
     for resources in filtered:
         # Nodes/qdevices themselves have no node; they ARE a node
         if resources["id"].split("/")[0] in ["node", "qdevice"]:
@@ -26,15 +25,36 @@ def filter_resources(resources):
             resources["vmid"] = None
 
         # Filter/format resources
+        allowed_resources = ["name", "node", "type", "vmid", "status", "uptime", "mem", "maxcpu", "cpu"]
         for resource in list(resources):
             if resource not in allowed_resources:
                 # Remove unwanted resources (disk read/write, network, etc.)
                 del resources[resource]
             elif resource == "mem":
                 # Convert from bytes to GB
-                resources[resource] /= 1000 ** 3
+                resources["mem"] /= 1000 ** 3
             elif resource == "cpu":
                 # Convert from decimal to percent
-                resources[resource] *= 100
+                resources["cpu"] *= 100
+            elif resource == "uptime":
+                # Convert uptime from seconds to minutes/hours
+                SECONDS_PER_HOUR = 3600.0
+                uptime = int(resources["uptime"])
+
+                if uptime >= SECONDS_PER_HOUR * 24:
+                    uptime /= SECONDS_PER_HOUR * 24.0
+                    uptime = f"{uptime:.2f} days"
+                elif uptime >= SECONDS_PER_HOUR:
+                    uptime /= SECONDS_PER_HOUR
+                    uptime = f"{uptime:.2f} hours"
+                elif uptime >= 60:
+                    uptime /= 60.0
+                    uptime = f"{uptime:.2f} minutes"
+                elif uptime == 0:
+                    uptime = None
+                else:
+                    uptime = f"{uptime} seconds"
+                resources["uptime"] = uptime
+            
 
     return filtered

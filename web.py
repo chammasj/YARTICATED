@@ -47,7 +47,7 @@ def show_resources():
     st.dataframe(
         styled,
         hide_index=True,
-        column_order=["name", "node", "type", "vmid", "status", "mem", "maxcpu", "cpu"],
+        column_order=["name", "node", "type", "vmid", "status", "uptime", "mem", "maxcpu", "cpu"],
         column_config={
             "vmid": st.column_config.NumberColumn(format="%d", alignment="left"),
             "mem": st.column_config.NumberColumn(format="%.2f GB", alignment="left"),
@@ -70,6 +70,7 @@ def get_server_info():
         "mem": memory.total - memory.available,
         "maxcpu": psutil.cpu_count(),
         "cpu": psutil.cpu_percent(interval=None) / 100,
+        "uptime": int(datetime.datetime.now().timestamp() - psutil.boot_time())
     }
 
 def write_logs(result, LOG_PERIOD_SEC=15):

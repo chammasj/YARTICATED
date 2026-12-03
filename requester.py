@@ -30,6 +30,54 @@ class Requester:
     def get_resources(self):
         return self.__request("cluster/resources")
 
+    def get_backups(self):
+        response = self.get_resources()
+        response.raise_for_status()
+        resources = response.json()["data"]
+
+        backups = []
+        errors = []
+        shared_storages = set()
+
+        for resource in resources:
+            if resource.get("type") != "storage":
+                continue
+
+            if "backup" not in resource.get("content", "").split(","):
+                continue
+
+            node = resource["node"]
+            online_nodes = {
+                resource["node"] for resource in resources
+                if resource.get("type") == "node"
+                and resource.get("status") == "online"
+            }
+    
+            storage = resource["storage"]
+            shared = resource.get("shared", False)
+
+            if shared and storage in shared_storages:
+                continue
+
+            try:
+                if node not in online_nodes:
+                    continue
+
+                response = self.__request(f"nodes/{node}/storage/{storage}/content?content=backup")
+                response.raise_for_status()
+                content = response.json()["data"]
+            except requests.RequestException as e:
+                errors.append(f"{node}/{storage}: {e}")
+                continue
+
+            for backup in content:
+                backups.append({**backup, "node": node, "storage": storage})
+
+            if shared:
+                shared_storages.add(storage)
+
+        return backups, errors
+
     def __request(self, path):
         return requests.get(
             self.address+path,

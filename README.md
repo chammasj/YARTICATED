@@ -7,26 +7,49 @@ A Python-based resource tracker for a [Proxmox VE](https://www.proxmox.com/) clu
 # Setup
 
 ### OPTIONAL: Create a new read-only user
-*You may instead use the root user. If privilege separation is enabled, these should be essentially equivalent. However, this step does not hurt.*
+Should you choose to skip this step, go to [create an API token.](#create-an-api-token)
 
 Within the Proxmox web management console, navigate to `Datacenter` > `Permissions` > `Users`
-*Add* a new user, noting down the username.
 
-Then, move to the parent setting `Permissions`, *Add* a new `User Permission` with `Path` **/** and your new username. Leave Propagate enabled.
+Add a new user, noting down the username. We will set the permissions later.
 
-The recommended default role for this user is [PVEAuditor](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#pveum_roles). This gives read-only access.
+<br>
 
+### Create an API token
+Within `Permissions` > `API Tokens`, add an API token for your user. Set token ID to a descriptive identifier such as *readonly*.
 
-### Create a read-only API token
+Keep `Privilege Separation` enabled and set expiry date according to your own use. **This is especially important if the token is assigned to a more privileged user.**
 
-Within `Permissions` > `API Tokens`, *Add* an API token for your user. Token ID should be a descriptive identifier such as *readonly*.
+**Copy this token someplace safe, it will not be shown again!**
 
-Keep `Privilege Separation` enabled, set *Expire* according to your own use.
-**Copy this key, it will not be shown again!**
+Then, we must assign permissions.
 
-Set the `Permissions` of this key similarly to [the read-only user](#optional-create-a-new-read-only-user), except now we must *Add* an `API Token Permission`.
+<br>
+
+### Assigning permissions
+There is no default role with all of the permissions we need, so we have to manually provision a few.
+
+Go to `Permissions` > `Roles`, create a new role with Name: VMBackup, Privileges: VM.Backup.
+
+The first permission is PVEAuditor. The permissions you will need for both the user and API token are:
+| Path | Role | Propagate |
+|---|---|---|
+| / | PVEAuditor | true |
+| /vms | PVEAuditor | true |
+| /vms | VMBackup | true |
+| /storage/YOURBACKUPSTORAGE | PVEAuditor | false |
+| /storage/YOURBACKUPSTORAGE | PVEDatastoreUser | false |
+
+<br>
+
+When everything is configured, it should look like:
+![Permissions screenshot](./docs/permissions.png)
+
+<br>
 
 ### .env configuration
+After completing the above steps, we can create our .env in the project root directory.
+
 Your .env will look like:
 ```
 PROXMOX_USERNAME={USERNAME}@{REALM}!{TOKEN_ID}
@@ -40,8 +63,21 @@ PROXMOX_API_TOKEN=aabbccdd-d34d-b33f-1010-fafaddf12345
 PROXMOX_API_ENDPOINT=https://example.com:8006/api2/json/
 ```
 
+<br>
+
 ### Running the server
 Install the dependencies with `pip install -r requirements.txt`.
 Then, start the server with `streamlit run web.py`. It runs on port 8501 by default.
 
 *Ensure the device running YARTICATED is allowed to send traffic to the target node's management endpoint (port 8006 by default.)*
+
+### FAQ:
+Q: Can I use an API token belonging to a more privileged user, enabling privilege separation and only assigning minimal permissions to this token?
+
+A: Yes. However, the described setup is purposely more restrictive.
+
+<br>
+
+Q: Is it safe to expose this to the internet?
+
+A: No, since it uses HTTP by default. You risk exposing sensitive data from your cluster as well.

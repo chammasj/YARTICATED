@@ -126,6 +126,7 @@ def show_backups():
         st.error("Failed to load backups.")
         return
 
+    # Multiple requests can throw multiple errors
     for error in errors:
         st.warning(f"Could not read backup storage: {error}")
 

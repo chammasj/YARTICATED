@@ -56,10 +56,12 @@ class Requester:
             storage = resource["storage"]
             shared = resource.get("shared", False)
 
+            # Do not duplicate storages
             if shared and storage in shared_storages:
                 continue
 
             try:
+                # Skip offline nodes; we cannot see their backups
                 if node not in online_nodes:
                     continue
 
@@ -70,6 +72,7 @@ class Requester:
                 errors.append(f"{node}/{storage}: {e}")
                 continue
 
+            # Add each backup and its storage
             for backup in content:
                 backups.append({**backup, "node": node, "storage": storage})
 

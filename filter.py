@@ -77,7 +77,7 @@ def filter_backups(backups):
             "vmid": backup.get("vmid"),
             "storage": backup["storage"],
             "node": backup["node"],
-            "created": (datetime.datetime.fromtimestamp(created, datetime.timezone.utc) if created is not None else None), # this is a gross-looking implementation
+            "created": (datetime.datetime.fromtimestamp(created, datetime.timezone.utc) if created is not None else None), # convert POSIX time to UTC time
             "size": size / 1000 ** 3 if size is not None else None,
             "volid": backup["volid"],
         })

@@ -161,6 +161,7 @@ def get_server_info():
         "type": "qdevice",
         "status": "online",
         "mem": memory.total - memory.available,
+        "maxmem": memory.total,
         "maxcpu": psutil.cpu_count(),
         "cpu": psutil.cpu_percent(interval=None) / 100,
         "uptime": int(datetime.datetime.now().timestamp() - psutil.boot_time())

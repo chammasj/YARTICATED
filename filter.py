@@ -43,7 +43,7 @@ def filter_resources(resources):
             # Convert from decimal to percent
             resources["cpu"] *= 100
         if "uptime" in resources:
-            # Convert uptime from seconds to minutes/hours
+            # Convert uptime from seconds to minutes/hours/days
             SECONDS_PER_HOUR = 3600.0
             uptime = int(resources["uptime"])
 

@@ -103,10 +103,11 @@ def show_resources():
     st.dataframe(
         styled,
         hide_index=True,
-        column_order=["name", "node", "type", "vmid", "status", "uptime", "mem", "maxcpu", "cpu"],
+        column_order=["name", "node", "type", "vmid", "status", "uptime", "mem", "maxmem", "maxcpu", "cpu"],
         column_config={
             "vmid": st.column_config.NumberColumn(format="%d", alignment="left"),
             "mem": st.column_config.NumberColumn(format="%.2f GB", alignment="left"),
+            "maxmem": st.column_config.NumberColumn(format="%.2f GB", alignment="left"),
             "maxcpu": st.column_config.NumberColumn(format="%d cores", alignment="left"),
             "cpu": st.column_config.ProgressColumn("cpu", min_value=0, max_value=100, format="%.1f%%", color="auto-inverse")
         }

@@ -61,8 +61,6 @@ def filter_resources(resources):
             else:
                 uptime = f"{uptime} seconds"
             resources["uptime"] = uptime
-        elif "maxmem" in resources and "mem" in resources:
-            resources["mem"]
 
     return filtered
 

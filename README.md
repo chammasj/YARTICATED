@@ -4,6 +4,8 @@ CSI3680 Project
 
 A Python-based resource tracker for a [Proxmox VE](https://www.proxmox.com/) cluster that runs on a [QDevice](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#_qdevice_technical_overview).
 
+<br><br>
+
 # Setup
 
 ### OPTIONAL: Create a new read-only user

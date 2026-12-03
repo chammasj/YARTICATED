@@ -63,7 +63,7 @@ class Requester:
                 if node not in online_nodes:
                     continue
 
-                response = self.__request(f"nodes/{node}/storage/{storage}/content?content=backup")
+                response = self.__request(f"nodes/{node}/storage/{storage}/content?content=backup") # Implement separate get_backup method?
                 response.raise_for_status()
                 content = response.json()["data"]
             except requests.RequestException as e:

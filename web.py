@@ -99,7 +99,7 @@ def show_resources():
         subset=["status"],
     )
 
-    # Style our resources table
+    # Table config/styles
     st.dataframe(
         styled,
         hide_index=True,
@@ -135,6 +135,7 @@ def show_backups():
         st.info("No backups found.")
         return
 
+    # Table config/styles
     st.dataframe(
         pd.DataFrame(rows),
         height=280,

@@ -45,6 +45,7 @@ The first permission is PVEAuditor. The permissions you will need for both the u
 <br>
 
 When everything is configured, it should look like:
+
 ![Permissions screenshot](./docs/permissions.png)
 
 <br>
